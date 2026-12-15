@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kotoba-erp
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kotobaerpcore.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-kotoba-erp")
+  (:iri-base "https://itonami.cloud/ns/kotoba-erp-core#")
+
+  (class :kotoba-erp-core/KotobaJournalEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
+    (:primary-key :kotoba-erp-core/entityId)
+    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/journalNumber :kotoba-erp-core/postingDate :kotoba-erp-core/totalDebitAmount :kotoba-erp-core/totalCreditAmount :kotoba-erp-core/isBalanced])
+    (:invariant "For every KotobaJournalEntry, totalDebitAmount must equal totalCreditAmount; the entry is invalid if isBalanced is false.")
+    (:meaning "FI domain invariant"))
+
+  (class :kotoba-erp-core/KotobaMaterialItem
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
+    (:primary-key :kotoba-erp-core/entityId)
+    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/materialCode :kotoba-erp-core/description :kotoba-erp-core/unitOfMeasure :kotoba-erp-core/currentStockLevel :kotoba-erp-core/isBlocked])
+    (:invariant "For every KotobaMaterialItem, currentStockLevel must be greater than or equal to zero at all times.")
+    (:meaning "MM domain invariant"))
+
+  (class :kotoba-erp-core/KotobaSalesOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
+    (:primary-key :kotoba-erp-core/entityId)
+    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/orderNumber :kotoba-erp-core/orderDate :kotoba-erp-core/netAmount :kotoba-erp-core/currencyCode :kotoba-erp-core/status])
+    (:invariant "A KotobaBillingDocument may only be posted (isPosted = true) when its linked KotobaSalesOrder has status DELIVERED or later.")
+    (:meaning "SD domain invariant"))
+
+  (class :kotoba-erp-core/KotobaOpportunity
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
+    (:primary-key :kotoba-erp-core/entityId)
+    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/opportunityName :kotoba-erp-core/expectedRevenue :kotoba-erp-core/probabilityPercent :kotoba-erp-core/closeDate :kotoba-erp-core/isClosed])
+    (:invariant "A KotobaOpportunity cannot be closed (isClosed transitions to true) unless probabilityPercent is set and closeDate is populated.")
+    (:meaning "CRM domain invariant"))
+
+  (class :kotoba-erp-core/KotobaGoodsReceipt
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
+    (:primary-key :kotoba-erp-core/entityId)
+    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/receiptNumber :kotoba-erp-core/receiptDate :kotoba-erp-core/quantityReceived :kotoba-erp-core/vendorCode])
+    (:invariant "Processing a KotobaEvent via process-kotoba-event must be idempotent; duplicate event processing must not create duplicate journal entries o")
+    (:meaning "Cross-module invariant"))
+
+  (class :kotoba-erp-core/KotobaBillingDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
+    (:primary-key :kotoba-erp-core/entityId)
+    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/billingNumber :kotoba-erp-core/billingDate :kotoba-erp-core/grossAmount :kotoba-erp-core/netAmount :kotoba-erp-core/isPosted])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A billing document in the SD module generated from sales orders via the billing use case."))
+
+  (relation :kotoba-erp-core/journalEntryToBillingDocument
+    (:from :kotoba-erp-core/KotobaJournalEntry)
+    (:to :kotoba-erp-core/KotobaBillingDocument)
+    (:foreign-key :kotoba-erp-core/entityId))
+
+  (relation :kotoba-erp-core/salesOrderToBillingDocument
+    (:from :kotoba-erp-core/KotobaSalesOrder)
+    (:to :kotoba-erp-core/KotobaBillingDocument)
+    (:foreign-key :kotoba-erp-core/entityId))
+
+  (relation :kotoba-erp-core/goodsReceiptToMaterialItem
+    (:from :kotoba-erp-core/KotobaGoodsReceipt)
+    (:to :kotoba-erp-core/KotobaMaterialItem)
+    (:foreign-key :kotoba-erp-core/entityId))
+
+  (relation :kotoba-erp-core/opportunityToSalesOrder
+    (:from :kotoba-erp-core/KotobaOpportunity)
+    (:to :kotoba-erp-core/KotobaSalesOrder)
+    (:foreign-key :kotoba-erp-core/entityId))
+
+  (relation :kotoba-erp-core/materialItemToSalesOrder
+    (:from :kotoba-erp-core/KotobaMaterialItem)
+    (:to :kotoba-erp-core/KotobaSalesOrder)
+    (:foreign-key :kotoba-erp-core/entityId))
+
+  (action :kotoba-erp-core/post-kotoba-journal
+    (:target :kotoba-erp-core/KotobaJournalEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Posts a new journal entry in the FI module, enforcing the Kotoba S-form balance invariant (debit equals credit)."))
+
+  (action :kotoba-erp-core/receive-kotoba-goods
+    (:target :kotoba-erp-core/KotobaGoodsReceipt)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a goods receipt in the MM module and updates the linked material item stock level."))
+
+  (action :kotoba-erp-core/generate-kotoba-billing
+    (:target :kotoba-erp-core/KotobaBillingDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a billing document from a sales order via the SD billing use case."))
+
+  (action :kotoba-erp-core/close-kotoba-opportunity
+    (:target :kotoba-erp-core/KotobaOpportunity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Closes an opportunity in the CRM module, setting isClosed to true and recording the outcome."))
+
+  (action :kotoba-erp-core/process-kotoba-event
+    (:target :kotoba-erp-core/KotobaJournalEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Routes a domain event through the StateGraph to trigger downstream module processing."))
+
+)

@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kotoba-erp-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKotobaErp",
+  "ontologySha256": "404a6f968ae2c27479cec34ea52e9557c261f10aa439f52da19decf579b6cd25",
+  "ontologyMetadataSha256": "7a02962ddc041a963e9428f061dd81191fac67be37bf8eefff1436eeaa24401d",
+  "sdkTreeSha256": "056b65443c9923974ed0dcc6b4def6c0e6ef67015d784948f185bc03e9e39650",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "15e600668e5f280d5987910524db8667670c735da2f89503c572006854655f2a"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "180ce0b06cdf3331b22a4316a87c68ae20da9f30484c6be7bf70c204c974136c"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "bba56e32753e8d13f309db9a4c8946ec01b507afd1695f30ec121cdded9f8233"
+    },
+    {
+      "path": "sdk/ontology/actions/closeKotobaOpportunity.ts",
+      "sha256": "196ca975fc5ef75a39248403d26ff436280e08a60abcf5088e8e511adc4b8933"
+    },
+    {
+      "path": "sdk/ontology/actions/generateKotobaBilling.ts",
+      "sha256": "4fcc383cca0c8483e5f52b053ebb18968be28a49e57203020de2682806dcdef6"
+    },
+    {
+      "path": "sdk/ontology/actions/postKotobaJournal.ts",
+      "sha256": "1a97c5b1573645d3b06c44f7a5104df58a6966d114ce4663700830029129c291"
+    },
+    {
+      "path": "sdk/ontology/actions/processKotobaEvent.ts",
+      "sha256": "a953b3d8acbc253d0cd45fc726fd94b10bffc94ea1ffa0067efb4237c4ca458a"
+    },
+    {
+      "path": "sdk/ontology/actions/receiveKotobaGoods.ts",
+      "sha256": "233741e7206cd59e8077d64e70cafda0dc0a17b569b26cd6de6b9fedb8af4226"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "d95f77ad484a6405003138c92e53c06b3ecac4230f814c494fc2eb010585853e"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "5f9c1970e4dbca7b585cfbb8c81824dbbcf9d646df1846aac1c276feaaee4c9b"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaBillingDocument.ts",
+      "sha256": "d83cfeb7d90381f813092a3724402692d3929fc3b482ff389a4e0a6d7c0cbceb"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaGoodsReceipt.ts",
+      "sha256": "26dc16badf96946b01018eb40a6ab04e2a6c338d3614ff3b29135d6d25a6e7d0"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaJournalEntry.ts",
+      "sha256": "d23486c1e488a81af0ba77db154f1dbc69cc23cdff55ed9f5f75e067c12cd56a"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaMaterialItem.ts",
+      "sha256": "281b9c4a493e0ee2097df9ce31be061b00433e117a1893f5cd8c1fb9722945be"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaOpportunity.ts",
+      "sha256": "f228a72ed39aa6399d485d28911ee2200eff0a7596d25a84624c800a5738fd71"
+    },
+    {
+      "path": "sdk/ontology/objects/KotobaSalesOrder.ts",
+      "sha256": "b69fc49eaba099060d8e184bb644b34a63feebdc72db85920fb796a4334a422f"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
