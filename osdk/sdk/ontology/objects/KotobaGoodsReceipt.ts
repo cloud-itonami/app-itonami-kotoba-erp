@@ -17,23 +17,33 @@ import type {
 
 export namespace KotobaGoodsReceipt {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isConfirmed'
+    | 'movementType'
+    | 'ontologyVerificationState'
     | 'quantityReceived'
     | 'receiptDate'
     | 'receiptNumber'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'vendorCode';
+    | 'validationDigest';
 
   export interface Links {
-    readonly goodsReceipts: KotobaMaterialItem.ObjectSet;
+    readonly receivedItem: $SingleLinkAccessor<KotobaMaterialItem>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +77,27 @@ export namespace KotobaGoodsReceipt {
     /**
      *   property status: active
      *
+     *   display name: 'IsConfirmed'
+     */
+    readonly isConfirmed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MovementType'
+     */
+    readonly movementType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'QuantityReceived'
      */
-    readonly quantityReceived: $PropType['double'] | undefined;
+    readonly quantityReceived: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -85,6 +113,12 @@ export namespace KotobaGoodsReceipt {
     /**
      *   property status: active
      *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -94,12 +128,6 @@ export namespace KotobaGoodsReceipt {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VendorCode'
-     */
-    readonly vendorCode: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,8 +158,8 @@ export interface KotobaGoodsReceipt extends $ObjectTypeDefinition {
     strictProps: KotobaGoodsReceipt.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaGoodsReceipt';
-    description: 'A goods receipt document in the MM module recording physical material intake.';
-    displayName: 'Kotoba Goods Receipt';
+    description: 'A goods receipt document in the MM module recording the physical receipt of materials against a purchase or production order.';
+    displayName: 'Goods Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,18 +167,24 @@ export interface KotobaGoodsReceipt extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      goodsReceipts: $ObjectMetadata.Link<KotobaMaterialItem, true>;
+      receivedItem: $ObjectMetadata.Link<KotobaMaterialItem, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,9 +218,27 @@ export interface KotobaGoodsReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'IsConfirmed'
+       */
+      isConfirmed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MovementType'
+       */
+      movementType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'QuantityReceived'
        */
-      quantityReceived: $PropertyDef<'double', 'nullable', 'single'>;
+      quantityReceived: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +254,12 @@ export interface KotobaGoodsReceipt extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -211,12 +269,6 @@ export interface KotobaGoodsReceipt extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VendorCode'
-       */
-      vendorCode: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.KotobaGoodsReceipt';
     status: 'ACTIVE';

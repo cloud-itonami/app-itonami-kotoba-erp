@@ -11,11 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace postKotobaJournal {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    creditAmount: {
+      displayName: 'CreditAmount';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    debitAmount: {
+      displayName: 'DebitAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -53,23 +71,23 @@ export namespace postKotobaJournal {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     postingDate: {
       displayName: 'PostingDate';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    totalCreditAmount: {
-      displayName: 'TotalCreditAmount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
       multiplicity: false;
       nullable: true;
-      type: 'double';
-    };
-    totalDebitAmount: {
-      displayName: 'TotalDebitAmount';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,16 @@ export namespace postKotobaJournal {
   };
 
   /**
-   * Posts a new journal entry in the FI module, enforcing the Kotoba S-form balance invariant (debit equals credit).
+   * Posts a balanced journal entry to the FI ledger, enforcing the Kotoba S-form debit-equals-credit invariant, mirroring the FI post_journal use case.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly creditAmount?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly debitAmount: ActionParam.PrimitiveType<'double'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -103,11 +127,11 @@ export namespace postKotobaJournal {
 
     readonly journalNumber: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly postingDate: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly totalCreditAmount?: ActionParam.PrimitiveType<'double'> | null;
-
-    readonly totalDebitAmount: ActionParam.PrimitiveType<'double'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace postKotobaJournal {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Posts a new journal entry in the FI module, enforcing the Kotoba S-form balance invariant (debit equals credit).
+     * Posts a balanced journal entry to the FI ledger, enforcing the Kotoba S-form debit-equals-credit invariant, mirroring the FI post_journal use case.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: postKotobaJournal.Params,
@@ -132,30 +156,33 @@ export namespace postKotobaJournal {
 }
 
 /**
- * Posts a new journal entry in the FI module, enforcing the Kotoba S-form balance invariant (debit equals credit).
+ * Posts a balanced journal entry to the FI ledger, enforcing the Kotoba S-form debit-equals-credit invariant, mirroring the FI post_journal use case.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"double">} [creditAmount]
+ * @param {ActionParam.PrimitiveType<"double">} debitAmount
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isBalanced]
  * @param {ActionParam.PrimitiveType<"string">} journalNumber
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} postingDate
- * @param {ActionParam.PrimitiveType<"double">} [totalCreditAmount]
- * @param {ActionParam.PrimitiveType<"double">} totalDebitAmount
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface postKotobaJournal extends ActionDefinition<postKotobaJournal.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'postKotobaJournal';
-    description: 'Posts a new journal entry in the FI module, enforcing the Kotoba S-form balance invariant (debit equals credit).';
-    displayName: 'Post Kotoba Journal Entry';
+    description: 'Posts a balanced journal entry to the FI ledger, enforcing the Kotoba S-form debit-equals-credit invariant, mirroring the FI post_journal use case.';
+    displayName: 'Post Journal Entry';
     modifiedEntities: {
       KotobaJournalEntry: {
         created: true;

@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { KotobaSalesOrder } from './KotobaSalesOrder.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +19,41 @@ import type {
 
 export namespace KotobaOpportunity {
   export type PropertyKeys =
-    | 'closeDate'
+    | 'canonicalTargetId'
+    | 'closedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'estimatedValue'
     | 'executionMode'
-    | 'expectedRevenue'
     | 'governanceStatus'
     | 'isClosed'
+    | 'ontologyVerificationState'
     | 'opportunityName'
     | 'probabilityPercent'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly opportunities: KotobaSalesOrder.ObjectSet;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly salesOrders: KotobaSalesOrder.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CloseDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly closeDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClosedAt'
+     */
+    readonly closedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -62,15 +75,15 @@ export namespace KotobaOpportunity {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'EstimatedValue'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly estimatedValue: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ExpectedRevenue'
+     *   display name: 'ExecutionMode'
      */
-    readonly expectedRevenue: $PropType['double'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,6 +99,12 @@ export namespace KotobaOpportunity {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'OpportunityName'
      */
     readonly opportunityName: $PropType['string'] | undefined;
@@ -95,6 +114,12 @@ export namespace KotobaOpportunity {
      *   display name: 'ProbabilityPercent'
      */
     readonly probabilityPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +162,8 @@ export interface KotobaOpportunity extends $ObjectTypeDefinition {
     strictProps: KotobaOpportunity.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaOpportunity';
-    description: 'A CRM opportunity record tracking sales pipeline progression and closure.';
-    displayName: 'Kotoba Opportunity';
+    description: 'A sales opportunity tracked in the CRM module, representing a potential deal that can be closed through the close_opportunity use case.';
+    displayName: 'Opportunity';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +171,15 @@ export interface KotobaOpportunity extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      opportunities: $ObjectMetadata.Link<KotobaSalesOrder, true>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      salesOrders: $ObjectMetadata.Link<KotobaSalesOrder, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +188,15 @@ export interface KotobaOpportunity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CloseDate'
+       *   display name: 'CanonicalTargetId'
        */
-      closeDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClosedAt'
+       */
+      closedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,15 +218,15 @@ export interface KotobaOpportunity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'EstimatedValue'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      estimatedValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ExpectedRevenue'
+       *   display name: 'ExecutionMode'
        */
-      expectedRevenue: $PropertyDef<'double', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,6 +242,12 @@ export interface KotobaOpportunity extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'OpportunityName'
        */
       opportunityName: $PropertyDef<'string', 'nullable', 'single'>;
@@ -218,6 +257,12 @@ export interface KotobaOpportunity extends $ObjectTypeDefinition {
        *   display name: 'ProbabilityPercent'
        */
       probabilityPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

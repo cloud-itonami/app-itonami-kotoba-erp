@@ -17,30 +17,51 @@ import type {
 
 export namespace KotobaJournalEntry {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'creditAmount'
+    | 'debitAmount'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isBalanced'
     | 'journalNumber'
+    | 'ontologyVerificationState'
     | 'postingDate'
-    | 'totalCreditAmount'
-    | 'totalDebitAmount'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly journalEntries: KotobaBillingDocument.ObjectSet;
+    readonly sourceBillingDocument: $SingleLinkAccessor<KotobaBillingDocument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CreditAmount'
+     */
+    readonly creditAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DebitAmount'
+     */
+    readonly debitAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -80,21 +101,21 @@ export namespace KotobaJournalEntry {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'PostingDate'
      */
     readonly postingDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TotalCreditAmount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly totalCreditAmount: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'TotalDebitAmount'
-     */
-    readonly totalDebitAmount: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +158,8 @@ export interface KotobaJournalEntry extends $ObjectTypeDefinition {
     strictProps: KotobaJournalEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaJournalEntry';
-    description: 'A double-entry journal record in the FI module, validated by Kotoba S-form post_journal rules.';
-    displayName: 'Kotoba Journal Entry';
+    description: 'A financial journal entry in the FI module posted through the post_journal use case with Kotoba S-form invariant validation.';
+    displayName: 'Journal Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +167,13 @@ export interface KotobaJournalEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      journalEntries: $ObjectMetadata.Link<KotobaBillingDocument, true>;
+      sourceBillingDocument: $ObjectMetadata.Link<KotobaBillingDocument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +182,27 @@ export interface KotobaJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CreditAmount'
+       */
+      creditAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DebitAmount'
+       */
+      debitAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +242,21 @@ export interface KotobaJournalEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'PostingDate'
        */
       postingDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TotalCreditAmount'
+       *   display name: 'RepositoryAnchorId'
        */
-      totalCreditAmount: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'TotalDebitAmount'
-       */
-      totalDebitAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -2,8 +2,8 @@
   "actionTypes": {
     "close-kotoba-opportunity": {
       "apiName": "close-kotoba-opportunity",
-      "description": "Closes an opportunity in the CRM module, setting isClosed to true and recording the outcome.",
-      "displayName": "Close Kotoba Opportunity",
+      "description": "Closes a sales opportunity by setting isClosed to true and recording the closedAt timestamp, mirroring the CRM close_opportunity use case.",
+      "displayName": "Close Opportunity",
       "operations": [
         {
           "objectTypeApiName": "KotobaOpportunity",
@@ -11,12 +11,21 @@
         }
       ],
       "parameters": {
-        "closeDate": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "closedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "CloseDate",
+          "displayName": "ClosedAt",
           "required": false,
           "typeClasses": []
         },
@@ -47,6 +56,15 @@
           "required": true,
           "typeClasses": []
         },
+        "estimatedValue": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "EstimatedValue",
+          "required": true,
+          "typeClasses": []
+        },
         "executionMode": {
           "dataType": {
             "type": "string"
@@ -73,15 +91,6 @@
               }
             }
           }
-        },
-        "expectedRevenue": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "ExpectedRevenue",
-          "required": true,
-          "typeClasses": []
         },
         "governanceStatus": {
           "dataType": {
@@ -127,6 +136,15 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "opportunityName": {
           "dataType": {
             "type": "string"
@@ -143,6 +161,15 @@
           "description": "",
           "displayName": "ProbabilityPercent",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -169,8 +196,8 @@
     },
     "generate-kotoba-billing": {
       "apiName": "generate-kotoba-billing",
-      "description": "Creates a billing document from a sales order via the SD billing use case.",
-      "displayName": "Generate Kotoba Billing",
+      "description": "Generates a billing document from a sales order, computing net and tax amounts, mirroring the SD billing use case.",
+      "displayName": "Generate Billing",
       "operations": [
         {
           "objectTypeApiName": "KotobaBillingDocument",
@@ -194,6 +221,15 @@
           "description": "",
           "displayName": "BillingNumber",
           "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -285,21 +321,12 @@
             }
           }
         },
-        "grossAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "GrossAmount",
-          "required": true,
-          "typeClasses": []
-        },
-        "isPosted": {
+        "isPostedToFi": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsPosted",
+          "displayName": "IsPostedToFi",
           "required": false,
           "typeClasses": []
         },
@@ -309,6 +336,42 @@
           },
           "description": "",
           "displayName": "NetAmount",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "postedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "PostedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "taxAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TaxAmount",
           "required": false,
           "typeClasses": []
         },
@@ -336,8 +399,8 @@
     },
     "post-kotoba-journal": {
       "apiName": "post-kotoba-journal",
-      "description": "Posts a new journal entry in the FI module, enforcing the Kotoba S-form balance invariant (debit equals credit).",
-      "displayName": "Post Kotoba Journal Entry",
+      "description": "Posts a balanced journal entry to the FI ledger, enforcing the Kotoba S-form debit-equals-credit invariant, mirroring the FI post_journal use case.",
+      "displayName": "Post Journal Entry",
       "operations": [
         {
           "objectTypeApiName": "KotobaJournalEntry",
@@ -345,12 +408,39 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "creditAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CreditAmount",
+          "required": false,
+          "typeClasses": []
+        },
+        "debitAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DebitAmount",
           "required": true,
           "typeClasses": []
         },
@@ -452,6 +542,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "postingDate": {
           "dataType": {
             "type": "timestamp"
@@ -461,22 +560,13 @@
           "required": true,
           "typeClasses": []
         },
-        "totalCreditAmount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TotalCreditAmount",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "totalDebitAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "TotalDebitAmount",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -503,8 +593,8 @@
     },
     "process-kotoba-event": {
       "apiName": "process-kotoba-event",
-      "description": "Routes a domain event through the StateGraph to trigger downstream module processing.",
-      "displayName": "Process Kotoba Event",
+      "description": "Processes a domain event through the FI StateGraph to trigger downstream effects, mirroring the FI process_event use case.",
+      "displayName": "Process Event",
       "operations": [
         {
           "objectTypeApiName": "KotobaJournalEntry",
@@ -512,12 +602,39 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "creditAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "CreditAmount",
+          "required": false,
+          "typeClasses": []
+        },
+        "debitAmount": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DebitAmount",
           "required": true,
           "typeClasses": []
         },
@@ -619,6 +736,15 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "postingDate": {
           "dataType": {
             "type": "timestamp"
@@ -628,22 +754,13 @@
           "required": true,
           "typeClasses": []
         },
-        "totalCreditAmount": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "TotalCreditAmount",
+          "displayName": "RepositoryAnchorId",
           "required": false,
-          "typeClasses": []
-        },
-        "totalDebitAmount": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "TotalDebitAmount",
-          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -670,8 +787,8 @@
     },
     "receive-kotoba-goods": {
       "apiName": "receive-kotoba-goods",
-      "description": "Records a goods receipt in the MM module and updates the linked material item stock level.",
-      "displayName": "Receive Kotoba Goods",
+      "description": "Records a goods receipt in the MM module, updating material item quantities and confirming inventory movement, mirroring the MM receive_goods use case.",
+      "displayName": "Receive Goods",
       "operations": [
         {
           "objectTypeApiName": "KotobaGoodsReceipt",
@@ -679,6 +796,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -768,9 +894,36 @@
             }
           }
         },
+        "isConfirmed": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsConfirmed",
+          "required": false,
+          "typeClasses": []
+        },
+        "movementType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "MovementType",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "quantityReceived": {
           "dataType": {
-            "type": "double"
+            "type": "integer"
           },
           "description": "",
           "displayName": "QuantityReceived",
@@ -795,6 +948,15 @@
           "required": true,
           "typeClasses": []
         },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -812,15 +974,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "vendorCode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VendorCode",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.receive-kotoba-goods",
@@ -829,117 +982,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-kotoba-erp under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "KotobaBillingDocument": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -948,21 +1093,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "billingDocument",
+          "apiName": "sourceSalesOrder",
           "cardinality": "ONE",
-          "displayName": "billingDocument",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaJournalEntry.journal-entry-to-billing-document.KotobaBillingDocument",
-          "objectTypeApiName": "KotobaJournalEntry",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "salesOrder",
-          "cardinality": "ONE",
-          "displayName": "salesOrder",
+          "displayName": "sourceSalesOrder",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.KotobaSalesOrder.sales-order-to-billing-document.KotobaBillingDocument",
           "objectTypeApiName": "KotobaSalesOrder",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "journalEntries",
+          "cardinality": "MANY",
+          "displayName": "journalEntries",
+          "linkTypeRid": "ri.KotobaBillingDocument.billing-document-to-journal-entry.KotobaJournalEntry",
+          "objectTypeApiName": "KotobaJournalEntry",
           "status": "ACTIVE"
         }
       ],
@@ -970,8 +1114,8 @@
         "aliases": [],
         "apiName": "KotobaBillingDocument",
         "datasources": [],
-        "description": "A billing document in the SD module generated from sales orders via the billing use case.",
-        "displayName": "Kotoba Billing Document",
+        "description": "A billing document generated in the SD module from a sales order, representing the financial invoice issued to the buyer.",
+        "displayName": "Billing Document",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -998,6 +1142,18 @@
             },
             "displayName": "BillingNumber",
             "rid": "ri.KotobaBillingDocument.billingNumber",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaBillingDocument.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1064,24 +1220,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "grossAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "GrossAmount",
-            "rid": "ri.KotobaBillingDocument.grossAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isPosted": {
+          "isPostedToFi": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsPosted",
-            "rid": "ri.KotobaBillingDocument.isPosted",
+            "displayName": "IsPostedToFi",
+            "rid": "ri.KotobaBillingDocument.isPostedToFi",
             "status": {
               "type": "active"
             },
@@ -1094,6 +1238,54 @@
             },
             "displayName": "NetAmount",
             "rid": "ri.KotobaBillingDocument.netAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaBillingDocument.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "postedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "PostedAt",
+            "rid": "ri.KotobaBillingDocument.postedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaBillingDocument.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "taxAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TaxAmount",
+            "rid": "ri.KotobaBillingDocument.taxAmount",
             "status": {
               "type": "active"
             },
@@ -1134,7 +1326,7 @@
     "KotobaGoodsReceipt": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1143,10 +1335,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "goodsReceipts",
-          "cardinality": "MANY",
-          "displayName": "goodsReceipts",
-          "linkTypeRid": "ri.KotobaGoodsReceipt.goods-receipt-to-material-item.KotobaMaterialItem",
+          "apiName": "receivedItem",
+          "cardinality": "ONE",
+          "displayName": "receivedItem",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotobaMaterialItem.material-item-to-goods-receipt.KotobaGoodsReceipt",
           "objectTypeApiName": "KotobaMaterialItem",
           "status": "ACTIVE"
         }
@@ -1155,8 +1348,8 @@
         "aliases": [],
         "apiName": "KotobaGoodsReceipt",
         "datasources": [],
-        "description": "A goods receipt document in the MM module recording physical material intake.",
-        "displayName": "Kotoba Goods Receipt",
+        "description": "A goods receipt document in the MM module recording the physical receipt of materials against a purchase or production order.",
+        "displayName": "Goods Receipt",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1165,6 +1358,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaGoodsReceipt.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1225,9 +1430,45 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isConfirmed": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsConfirmed",
+            "rid": "ri.KotobaGoodsReceipt.isConfirmed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "movementType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "MovementType",
+            "rid": "ri.KotobaGoodsReceipt.movementType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaGoodsReceipt.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "quantityReceived": {
             "dataType": {
-              "type": "double"
+              "type": "integer"
             },
             "displayName": "QuantityReceived",
             "rid": "ri.KotobaGoodsReceipt.quantityReceived",
@@ -1261,6 +1502,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaGoodsReceipt.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1284,18 +1537,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "vendorCode": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VendorCode",
-            "rid": "ri.KotobaGoodsReceipt.vendorCode",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.KotobaGoodsReceipt",
@@ -1307,7 +1548,7 @@
     "KotobaJournalEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1316,10 +1557,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "journalEntries",
-          "cardinality": "MANY",
-          "displayName": "journalEntries",
-          "linkTypeRid": "ri.KotobaJournalEntry.journal-entry-to-billing-document.KotobaBillingDocument",
+          "apiName": "sourceBillingDocument",
+          "cardinality": "ONE",
+          "displayName": "sourceBillingDocument",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotobaBillingDocument.billing-document-to-journal-entry.KotobaJournalEntry",
           "objectTypeApiName": "KotobaBillingDocument",
           "status": "ACTIVE"
         }
@@ -1328,8 +1570,8 @@
         "aliases": [],
         "apiName": "KotobaJournalEntry",
         "datasources": [],
-        "description": "A double-entry journal record in the FI module, validated by Kotoba S-form post_journal rules.",
-        "displayName": "Kotoba Journal Entry",
+        "description": "A financial journal entry in the FI module posted through the post_journal use case with Kotoba S-form invariant validation.",
+        "displayName": "Journal Entry",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1338,12 +1580,48 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaJournalEntry.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.KotobaJournalEntry.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "creditAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "CreditAmount",
+            "rid": "ri.KotobaJournalEntry.creditAmount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "debitAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DebitAmount",
+            "rid": "ri.KotobaJournalEntry.debitAmount",
             "status": {
               "type": "active"
             },
@@ -1422,6 +1700,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaJournalEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "postingDate": {
             "dataType": {
               "type": "timestamp"
@@ -1434,24 +1724,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "totalCreditAmount": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "TotalCreditAmount",
-            "rid": "ri.KotobaJournalEntry.totalCreditAmount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "totalDebitAmount": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "TotalDebitAmount",
-            "rid": "ri.KotobaJournalEntry.totalDebitAmount",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaJournalEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1492,7 +1770,7 @@
     "KotobaMaterialItem": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1501,20 +1779,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "materialItem",
+          "apiName": "fulfilledByOrder",
           "cardinality": "ONE",
-          "displayName": "materialItem",
+          "displayName": "fulfilledByOrder",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaGoodsReceipt.goods-receipt-to-material-item.KotobaMaterialItem",
-          "objectTypeApiName": "KotobaGoodsReceipt",
+          "linkTypeRid": "ri.KotobaSalesOrder.sales-order-to-material-item.KotobaMaterialItem",
+          "objectTypeApiName": "KotobaSalesOrder",
           "status": "ACTIVE"
         },
         {
-          "apiName": "materialItems",
+          "apiName": "goodsReceipts",
           "cardinality": "MANY",
-          "displayName": "materialItems",
-          "linkTypeRid": "ri.KotobaMaterialItem.material-item-to-sales-order.KotobaSalesOrder",
-          "objectTypeApiName": "KotobaSalesOrder",
+          "displayName": "goodsReceipts",
+          "linkTypeRid": "ri.KotobaMaterialItem.material-item-to-goods-receipt.KotobaGoodsReceipt",
+          "objectTypeApiName": "KotobaGoodsReceipt",
           "status": "ACTIVE"
         }
       ],
@@ -1522,8 +1800,8 @@
         "aliases": [],
         "apiName": "KotobaMaterialItem",
         "datasources": [],
-        "description": "A material master record in the MM module governing goods receipt and inventory tracking.",
-        "displayName": "Kotoba Material Item",
+        "description": "A material item in the MM module that is received through the receive_goods use case and tracked through inventory lifecycle.",
+        "displayName": "Material Item",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1532,24 +1810,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.KotobaMaterialItem.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaMaterialItem.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "currentStockLevel": {
+          "createdAt": {
             "dataType": {
-              "type": "double"
+              "type": "timestamp"
             },
-            "displayName": "CurrentStockLevel",
-            "rid": "ri.KotobaMaterialItem.currentStockLevel",
+            "displayName": "CreatedAt",
+            "rid": "ri.KotobaMaterialItem.createdAt",
             "status": {
               "type": "active"
             },
@@ -1616,36 +1894,84 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isBlocked": {
+          "isReceived": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsBlocked",
-            "rid": "ri.KotobaMaterialItem.isBlocked",
+            "displayName": "IsReceived",
+            "rid": "ri.KotobaMaterialItem.isReceived",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "materialCode": {
+          "itemNumber": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MaterialCode",
-            "rid": "ri.KotobaMaterialItem.materialCode",
+            "displayName": "ItemNumber",
+            "rid": "ri.KotobaMaterialItem.itemNumber",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "unitOfMeasure": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "UnitOfMeasure",
-            "rid": "ri.KotobaMaterialItem.unitOfMeasure",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaMaterialItem.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "quantityOnHand": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "QuantityOnHand",
+            "rid": "ri.KotobaMaterialItem.quantityOnHand",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "receivedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ReceivedAt",
+            "rid": "ri.KotobaMaterialItem.receivedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaMaterialItem.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "unitPrice": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "UnitPrice",
+            "rid": "ri.KotobaMaterialItem.unitPrice",
             "status": {
               "type": "active"
             },
@@ -1686,7 +2012,7 @@
     "KotobaOpportunity": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1695,11 +2021,29 @@
       },
       "linkTypes": [
         {
-          "apiName": "opportunities",
+          "apiName": "salesOrders",
           "cardinality": "MANY",
-          "displayName": "opportunities",
+          "displayName": "salesOrders",
           "linkTypeRid": "ri.KotobaOpportunity.opportunity-to-sales-order.KotobaSalesOrder",
           "objectTypeApiName": "KotobaSalesOrder",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotoba-erp-to-repository-anchor.KotobaOpportunity",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotoba-erp-to-canonical-parent.KotobaOpportunity",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1707,8 +2051,8 @@
         "aliases": [],
         "apiName": "KotobaOpportunity",
         "datasources": [],
-        "description": "A CRM opportunity record tracking sales pipeline progression and closure.",
-        "displayName": "Kotoba Opportunity",
+        "description": "A sales opportunity tracked in the CRM module, representing a potential deal that can be closed through the close_opportunity use case.",
+        "displayName": "Opportunity",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1717,12 +2061,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "closeDate": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaOpportunity.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "closedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "CloseDate",
-            "rid": "ri.KotobaOpportunity.closeDate",
+            "displayName": "ClosedAt",
+            "rid": "ri.KotobaOpportunity.closedAt",
             "status": {
               "type": "active"
             },
@@ -1765,24 +2121,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "executionMode": {
+          "estimatedValue": {
             "dataType": {
-              "type": "string"
+              "type": "double"
             },
-            "displayName": "ExecutionMode",
-            "rid": "ri.KotobaOpportunity.executionMode",
+            "displayName": "EstimatedValue",
+            "rid": "ri.KotobaOpportunity.estimatedValue",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "expectedRevenue": {
+          "executionMode": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "ExpectedRevenue",
-            "rid": "ri.KotobaOpportunity.expectedRevenue",
+            "displayName": "ExecutionMode",
+            "rid": "ri.KotobaOpportunity.executionMode",
             "status": {
               "type": "active"
             },
@@ -1813,6 +2169,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaOpportunity.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "opportunityName": {
             "dataType": {
               "type": "string"
@@ -1831,6 +2199,18 @@
             },
             "displayName": "ProbabilityPercent",
             "rid": "ri.KotobaOpportunity.probabilityPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaOpportunity.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1871,7 +2251,7 @@
     "KotobaSalesOrder": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1879,6 +2259,15 @@
         }
       },
       "linkTypes": [
+        {
+          "apiName": "sourceOpportunity",
+          "cardinality": "ONE",
+          "displayName": "sourceOpportunity",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.KotobaOpportunity.opportunity-to-sales-order.KotobaSalesOrder",
+          "objectTypeApiName": "KotobaOpportunity",
+          "status": "ACTIVE"
+        },
         {
           "apiName": "billingDocuments",
           "cardinality": "MANY",
@@ -1888,20 +2277,10 @@
           "status": "ACTIVE"
         },
         {
-          "apiName": "salesOrder",
-          "cardinality": "ONE",
-          "displayName": "salesOrder",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaOpportunity.opportunity-to-sales-order.KotobaSalesOrder",
-          "objectTypeApiName": "KotobaOpportunity",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "salesOrderRef5",
-          "cardinality": "ONE",
-          "displayName": "salesOrderRef5",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaMaterialItem.material-item-to-sales-order.KotobaSalesOrder",
+          "apiName": "materialItems",
+          "cardinality": "MANY",
+          "displayName": "materialItems",
+          "linkTypeRid": "ri.KotobaSalesOrder.sales-order-to-material-item.KotobaMaterialItem",
           "objectTypeApiName": "KotobaMaterialItem",
           "status": "ACTIVE"
         }
@@ -1910,8 +2289,8 @@
         "aliases": [],
         "apiName": "KotobaSalesOrder",
         "datasources": [],
-        "description": "A sales order entity in the SD module that drives billing and fulfillment workflows.",
-        "displayName": "Kotoba Sales Order",
+        "description": "A sales order in the SD module that drives billing through the billing use case and links to material items for fulfillment.",
+        "displayName": "Sales Order",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1920,6 +2299,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "billedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "BilledAt",
+            "rid": "ri.KotobaSalesOrder.billedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaSalesOrder.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1992,24 +2395,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "netAmount": {
+          "isBilled": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "NetAmount",
-            "rid": "ri.KotobaSalesOrder.netAmount",
+            "displayName": "IsBilled",
+            "rid": "ri.KotobaSalesOrder.isBilled",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "orderDate": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "OrderDate",
-            "rid": "ri.KotobaSalesOrder.orderDate",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaSalesOrder.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -2028,12 +2431,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "status": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "Status",
-            "rid": "ri.KotobaSalesOrder.status",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaSalesOrder.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalAmount": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TotalAmount",
+            "rid": "ri.KotobaSalesOrder.totalAmount",
             "status": {
               "type": "active"
             },
@@ -2070,54 +2485,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaErpGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kotobaErpGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kotoba-erp-to-repository-anchor.KotobaOpportunity",
+          "objectTypeApiName": "KotobaOpportunity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kotobaErpDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kotobaErpDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kotoba-erp-to-canonical-parent.KotobaOpportunity",
+          "objectTypeApiName": "KotobaOpportunity",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiKotobaErp",
-    "description": "Clean-architecture ERP domain ontology covering financial accounting (FI), materials management (MM), sales & distribution (SD), and CRM modules with Kotoba S-form governed invariants.",
+    "description": "Governed ontology for the Kotoba ERP domain covering financial accounting (FI), materials management (MM), sales & distribution (SD), and CRM modules with Kotoba S-form invariant enforcement.",
     "displayName": "Kotoba ERP Core Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kotoba-erp-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaBillingDocument } from './KotobaBillingDocument.js';
 import type { KotobaOpportunity } from './KotobaOpportunity.js';
+import type { KotobaBillingDocument } from './KotobaBillingDocument.js';
 import type { KotobaMaterialItem } from './KotobaMaterialItem.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,26 +19,41 @@ import type {
 
 export namespace KotobaSalesOrder {
   export type PropertyKeys =
+    | 'billedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'currencyCode'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'netAmount'
-    | 'orderDate'
+    | 'isBilled'
+    | 'ontologyVerificationState'
     | 'orderNumber'
-    | 'status'
+    | 'repositoryAnchorId'
+    | 'totalAmount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
     readonly billingDocuments: KotobaBillingDocument.ObjectSet;
-    readonly salesOrder: $SingleLinkAccessor<KotobaOpportunity>;
-    readonly salesOrderRef5: $SingleLinkAccessor<KotobaMaterialItem>;
+    readonly materialItems: KotobaMaterialItem.ObjectSet;
+    readonly sourceOpportunity: $SingleLinkAccessor<KotobaOpportunity>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'BilledAt'
+     */
+    readonly billedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,15 +93,15 @@ export namespace KotobaSalesOrder {
     /**
      *   property status: active
      *
-     *   display name: 'NetAmount'
+     *   display name: 'IsBilled'
      */
-    readonly netAmount: $PropType['double'] | undefined;
+    readonly isBilled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'OrderDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly orderDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -96,9 +111,15 @@ export namespace KotobaSalesOrder {
     /**
      *   property status: active
      *
-     *   display name: 'Status'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly status: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalAmount'
+     */
+    readonly totalAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -141,8 +162,8 @@ export interface KotobaSalesOrder extends $ObjectTypeDefinition {
     strictProps: KotobaSalesOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaSalesOrder';
-    description: 'A sales order entity in the SD module that drives billing and fulfillment workflows.';
-    displayName: 'Kotoba Sales Order';
+    description: 'A sales order in the SD module that drives billing through the billing use case and links to material items for fulfillment.';
+    displayName: 'Sales Order';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -150,20 +171,32 @@ export interface KotobaSalesOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       billingDocuments: $ObjectMetadata.Link<KotobaBillingDocument, true>;
-      salesOrder: $ObjectMetadata.Link<KotobaOpportunity, false>;
-      salesOrderRef5: $ObjectMetadata.Link<KotobaMaterialItem, false>;
+      materialItems: $ObjectMetadata.Link<KotobaMaterialItem, true>;
+      sourceOpportunity: $ObjectMetadata.Link<KotobaOpportunity, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'BilledAt'
+       */
+      billedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,15 +236,15 @@ export interface KotobaSalesOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'NetAmount'
+       *   display name: 'IsBilled'
        */
-      netAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      isBilled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'OrderDate'
+       *   display name: 'OntologyVerificationState'
        */
-      orderDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,9 +254,15 @@ export interface KotobaSalesOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Status'
+       *   display name: 'RepositoryAnchorId'
        */
-      status: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalAmount'
+       */
+      totalAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
