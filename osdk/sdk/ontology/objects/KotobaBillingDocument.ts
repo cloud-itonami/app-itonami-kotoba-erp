@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaJournalEntry } from './KotobaJournalEntry.js';
 import type { KotobaSalesOrder } from './KotobaSalesOrder.js';
+import type { KotobaJournalEntry } from './KotobaJournalEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -20,20 +20,24 @@ export namespace KotobaBillingDocument {
   export type PropertyKeys =
     | 'billingDate'
     | 'billingNumber'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'grossAmount'
-    | 'isPosted'
+    | 'isPostedToFi'
     | 'netAmount'
+    | 'ontologyVerificationState'
+    | 'postedAt'
+    | 'repositoryAnchorId'
+    | 'taxAmount'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly billingDocument: $SingleLinkAccessor<KotobaJournalEntry>;
-    readonly salesOrder: $SingleLinkAccessor<KotobaSalesOrder>;
+    readonly journalEntries: KotobaJournalEntry.ObjectSet;
+    readonly sourceSalesOrder: $SingleLinkAccessor<KotobaSalesOrder>;
   }
 
   export interface Props {
@@ -49,6 +53,12 @@ export namespace KotobaBillingDocument {
      *   display name: 'BillingNumber'
      */
     readonly billingNumber: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +92,39 @@ export namespace KotobaBillingDocument {
     /**
      *   property status: active
      *
-     *   display name: 'GrossAmount'
+     *   display name: 'IsPostedToFi'
      */
-    readonly grossAmount: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsPosted'
-     */
-    readonly isPosted: $PropType['boolean'] | undefined;
+    readonly isPostedToFi: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'NetAmount'
      */
     readonly netAmount: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PostedAt'
+     */
+    readonly postedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TaxAmount'
+     */
+    readonly taxAmount: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +167,8 @@ export interface KotobaBillingDocument extends $ObjectTypeDefinition {
     strictProps: KotobaBillingDocument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaBillingDocument';
-    description: 'A billing document in the SD module generated from sales orders via the billing use case.';
-    displayName: 'Kotoba Billing Document';
+    description: 'A billing document generated in the SD module from a sales order, representing the financial invoice issued to the buyer.';
+    displayName: 'Billing Document';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +176,14 @@ export interface KotobaBillingDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      billingDocument: $ObjectMetadata.Link<KotobaJournalEntry, false>;
-      salesOrder: $ObjectMetadata.Link<KotobaSalesOrder, false>;
+      journalEntries: $ObjectMetadata.Link<KotobaJournalEntry, true>;
+      sourceSalesOrder: $ObjectMetadata.Link<KotobaSalesOrder, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -173,6 +201,12 @@ export interface KotobaBillingDocument extends $ObjectTypeDefinition {
        *   display name: 'BillingNumber'
        */
       billingNumber: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +240,39 @@ export interface KotobaBillingDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GrossAmount'
+       *   display name: 'IsPostedToFi'
        */
-      grossAmount: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsPosted'
-       */
-      isPosted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isPostedToFi: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'NetAmount'
        */
       netAmount: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PostedAt'
+       */
+      postedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TaxAmount'
+       */
+      taxAmount: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

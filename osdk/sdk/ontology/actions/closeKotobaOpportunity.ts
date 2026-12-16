@@ -11,8 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace closeKotobaOpportunity {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    closeDate: {
-      displayName: 'CloseDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    closedAt: {
+      displayName: 'ClosedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -35,17 +41,17 @@ export namespace closeKotobaOpportunity {
       nullable: false;
       type: 'string';
     };
+    estimatedValue: {
+      displayName: 'EstimatedValue';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    expectedRevenue: {
-      displayName: 'ExpectedRevenue';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
     };
     governanceStatus: {
       displayName: 'GovernanceStatus';
@@ -59,6 +65,12 @@ export namespace closeKotobaOpportunity {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     opportunityName: {
       displayName: 'OpportunityName';
       multiplicity: false;
@@ -70,6 +82,12 @@ export namespace closeKotobaOpportunity {
       multiplicity: false;
       nullable: false;
       type: 'double';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,10 +104,12 @@ export namespace closeKotobaOpportunity {
   };
 
   /**
-   * Closes an opportunity in the CRM module, setting isClosed to true and recording the outcome.
+   * Closes a sales opportunity by setting isClosed to true and recording the closedAt timestamp, mirroring the CRM close_opportunity use case.
    */
   export interface Params {
-    readonly closeDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly closedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,17 +117,21 @@ export namespace closeKotobaOpportunity {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly estimatedValue: ActionParam.PrimitiveType<'double'>;
 
-    readonly expectedRevenue: ActionParam.PrimitiveType<'double'>;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isClosed?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly opportunityName: ActionParam.PrimitiveType<'string'>;
 
     readonly probabilityPercent: ActionParam.PrimitiveType<'double'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace closeKotobaOpportunity {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Closes an opportunity in the CRM module, setting isClosed to true and recording the outcome.
+     * Closes a sales opportunity by setting isClosed to true and recording the closedAt timestamp, mirroring the CRM close_opportunity use case.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: closeKotobaOpportunity.Params,
@@ -132,30 +156,33 @@ export namespace closeKotobaOpportunity {
 }
 
 /**
- * Closes an opportunity in the CRM module, setting isClosed to true and recording the outcome.
+ * Closes a sales opportunity by setting isClosed to true and recording the closedAt timestamp, mirroring the CRM close_opportunity use case.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} [closeDate]
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [closedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"double">} estimatedValue
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"double">} expectedRevenue
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isClosed]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"string">} opportunityName
  * @param {ActionParam.PrimitiveType<"double">} probabilityPercent
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface closeKotobaOpportunity extends ActionDefinition<closeKotobaOpportunity.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'closeKotobaOpportunity';
-    description: 'Closes an opportunity in the CRM module, setting isClosed to true and recording the outcome.';
-    displayName: 'Close Kotoba Opportunity';
+    description: 'Closes a sales opportunity by setting isClosed to true and recording the closedAt timestamp, mirroring the CRM close_opportunity use case.';
+    displayName: 'Close Opportunity';
     modifiedEntities: {
       KotobaOpportunity: {
         created: true;

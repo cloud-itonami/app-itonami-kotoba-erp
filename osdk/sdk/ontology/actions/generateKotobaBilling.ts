@@ -23,6 +23,12 @@ export namespace generateKotobaBilling {
       nullable: false;
       type: 'string';
     };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -53,20 +59,38 @@ export namespace generateKotobaBilling {
       nullable: false;
       type: 'string';
     };
-    grossAmount: {
-      displayName: 'GrossAmount';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    isPosted: {
-      displayName: 'IsPosted';
+    isPostedToFi: {
+      displayName: 'IsPostedToFi';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
     netAmount: {
       displayName: 'NetAmount';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    postedAt: {
+      displayName: 'PostedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    taxAmount: {
+      displayName: 'TaxAmount';
       multiplicity: false;
       nullable: true;
       type: 'double';
@@ -86,12 +110,14 @@ export namespace generateKotobaBilling {
   };
 
   /**
-   * Creates a billing document from a sales order via the SD billing use case.
+   * Generates a billing document from a sales order, computing net and tax amounts, mirroring the SD billing use case.
    */
   export interface Params {
     readonly billingDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly billingNumber: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -103,11 +129,17 @@ export namespace generateKotobaBilling {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grossAmount: ActionParam.PrimitiveType<'double'>;
+    readonly isPostedToFi?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly isPosted?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly netAmount: ActionParam.PrimitiveType<'double'>;
 
-    readonly netAmount?: ActionParam.PrimitiveType<'double'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly postedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly taxAmount?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace generateKotobaBilling {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a billing document from a sales order via the SD billing use case.
+     * Generates a billing document from a sales order, computing net and tax amounts, mirroring the SD billing use case.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: generateKotobaBilling.Params,
@@ -132,7 +164,7 @@ export namespace generateKotobaBilling {
 }
 
 /**
- * Creates a billing document from a sales order via the SD billing use case.
+ * Generates a billing document from a sales order, computing net and tax amounts, mirroring the SD billing use case.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
@@ -140,22 +172,26 @@ export namespace generateKotobaBilling {
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"timestamp">} billingDate
  * @param {ActionParam.PrimitiveType<"string">} billingNumber
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} grossAmount
- * @param {ActionParam.PrimitiveType<"boolean">} [isPosted]
- * @param {ActionParam.PrimitiveType<"double">} [netAmount]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isPostedToFi]
+ * @param {ActionParam.PrimitiveType<"double">} netAmount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [postedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} [taxAmount]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface generateKotobaBilling extends ActionDefinition<generateKotobaBilling.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'generateKotobaBilling';
-    description: 'Creates a billing document from a sales order via the SD billing use case.';
-    displayName: 'Generate Kotoba Billing';
+    description: 'Generates a billing document from a sales order, computing net and tax amounts, mirroring the SD billing use case.';
+    displayName: 'Generate Billing';
     modifiedEntities: {
       KotobaBillingDocument: {
         created: true;

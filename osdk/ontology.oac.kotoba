@@ -2,115 +2,135 @@
 ; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
 ; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
 
-(ontology cloud.itonami.kotobaerpcore.ontology
+(ontology cloud.itonami.kotobaerp.ontology
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-kotoba-erp")
-  (:iri-base "https://itonami.cloud/ns/kotoba-erp-core#")
+  (:iri-base "https://itonami.cloud/ns/kotoba-erp#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
-  (class :kotoba-erp-core/KotobaJournalEntry
+  (class :kotoba-erp/KotobaOpportunity
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
-    (:primary-key :kotoba-erp-core/entityId)
-    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/journalNumber :kotoba-erp-core/postingDate :kotoba-erp-core/totalDebitAmount :kotoba-erp-core/totalCreditAmount :kotoba-erp-core/isBalanced])
-    (:invariant "For every KotobaJournalEntry, totalDebitAmount must equal totalCreditAmount; the entry is invalid if isBalanced is false.")
-    (:meaning "FI domain invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-erp/entityId)
+    (:required [:kotoba-erp/entityId :kotoba-erp/opportunityName :kotoba-erp/estimatedValue :kotoba-erp/probabilityPercent :kotoba-erp/isClosed :kotoba-erp/closedAt])
+    (:invariant "debitAmount == creditAmount")
+    (:meaning "Domain invariant enforcing that total debits equal total credits in every journal entry."))
 
-  (class :kotoba-erp-core/KotobaMaterialItem
+  (class :kotoba-erp/KotobaSalesOrder
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
-    (:primary-key :kotoba-erp-core/entityId)
-    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/materialCode :kotoba-erp-core/description :kotoba-erp-core/unitOfMeasure :kotoba-erp-core/currentStockLevel :kotoba-erp-core/isBlocked])
-    (:invariant "For every KotobaMaterialItem, currentStockLevel must be greater than or equal to zero at all times.")
-    (:meaning "MM domain invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-erp/entityId)
+    (:required [:kotoba-erp/entityId :kotoba-erp/orderNumber :kotoba-erp/totalAmount :kotoba-erp/currencyCode :kotoba-erp/isBilled :kotoba-erp/billedAt])
+    (:invariant "isClosed implies closedAt != null")
+    (:meaning "State machine governing the opportunity lifecycle from open to closed."))
 
-  (class :kotoba-erp-core/KotobaSalesOrder
+  (class :kotoba-erp/KotobaMaterialItem
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
-    (:primary-key :kotoba-erp-core/entityId)
-    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/orderNumber :kotoba-erp-core/orderDate :kotoba-erp-core/netAmount :kotoba-erp-core/currencyCode :kotoba-erp-core/status])
-    (:invariant "A KotobaBillingDocument may only be posted (isPosted = true) when its linked KotobaSalesOrder has status DELIVERED or later.")
-    (:meaning "SD domain invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-erp/entityId)
+    (:required [:kotoba-erp/entityId :kotoba-erp/itemNumber :kotoba-erp/description :kotoba-erp/unitPrice :kotoba-erp/quantityOnHand :kotoba-erp/isReceived :kotoba-erp/receivedAt])
+    (:invariant "isPostedToFi implies netAmount > 0 && taxAmount >= 0")
+    (:meaning "Invariant ensuring billing documents are only posted to FI when fully generated."))
 
-  (class :kotoba-erp-core/KotobaOpportunity
+  (class :kotoba-erp/KotobaJournalEntry
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
-    (:primary-key :kotoba-erp-core/entityId)
-    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/opportunityName :kotoba-erp-core/expectedRevenue :kotoba-erp-core/probabilityPercent :kotoba-erp-core/closeDate :kotoba-erp-core/isClosed])
-    (:invariant "A KotobaOpportunity cannot be closed (isClosed transitions to true) unless probabilityPercent is set and closeDate is populated.")
-    (:meaning "CRM domain invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-erp/entityId)
+    (:required [:kotoba-erp/entityId :kotoba-erp/journalNumber :kotoba-erp/postingDate :kotoba-erp/debitAmount :kotoba-erp/creditAmount :kotoba-erp/isBalanced])
+    (:invariant "isConfirmed implies quantityReceived > 0")
+    (:meaning "Invariant ensuring goods receipts are confirmed only after physical receipt."))
 
-  (class :kotoba-erp-core/KotobaGoodsReceipt
+  (class :kotoba-erp/KotobaBillingDocument
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
-    (:primary-key :kotoba-erp-core/entityId)
-    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/receiptNumber :kotoba-erp-core/receiptDate :kotoba-erp-core/quantityReceived :kotoba-erp-core/vendorCode])
-    (:invariant "Processing a KotobaEvent via process-kotoba-event must be idempotent; duplicate event processing must not create duplicate journal entries o")
-    (:meaning "Cross-module invariant"))
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-erp/entityId)
+    (:required [:kotoba-erp/entityId :kotoba-erp/billingNumber :kotoba-erp/billingDate :kotoba-erp/netAmount :kotoba-erp/taxAmount :kotoba-erp/isPostedToFi :kotoba-erp/postedAt])
+    (:invariant "validationDigest != null implies executionMode in ['VALIDATE_ONLY', 'VALIDATE_AND_EXECUTE']")
+    (:meaning "Governance invariant binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE via SHA-256 digest."))
 
-  (class :kotoba-erp-core/KotobaBillingDocument
+  (class :kotoba-erp/KotobaGoodsReceipt
     (:extends [:kotoba/Resource])
-    (:implements [:kotoba-erp-core/DomainGovernedArtifact])
-    (:primary-key :kotoba-erp-core/entityId)
-    (:required [:kotoba-erp-core/entityId :kotoba-erp-core/billingNumber :kotoba-erp-core/billingDate :kotoba-erp-core/grossAmount :kotoba-erp-core/netAmount :kotoba-erp-core/isPosted])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kotoba-erp/entityId)
+    (:required [:kotoba-erp/entityId :kotoba-erp/receiptNumber :kotoba-erp/receiptDate :kotoba-erp/quantityReceived :kotoba-erp/movementType :kotoba-erp/isConfirmed])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A billing document in the SD module generated from sales orders via the billing use case."))
+    (:meaning "A goods receipt document in the MM module recording the physical receipt of materials against a purchase or production order."))
 
-  (relation :kotoba-erp-core/journalEntryToBillingDocument
-    (:from :kotoba-erp-core/KotobaJournalEntry)
-    (:to :kotoba-erp-core/KotobaBillingDocument)
-    (:foreign-key :kotoba-erp-core/entityId))
+  (relation :kotoba-erp/opportunityToSalesOrder
+    (:from :kotoba-erp/KotobaOpportunity)
+    (:to :kotoba-erp/KotobaSalesOrder)
+    (:foreign-key :kotoba-erp/entityId))
 
-  (relation :kotoba-erp-core/salesOrderToBillingDocument
-    (:from :kotoba-erp-core/KotobaSalesOrder)
-    (:to :kotoba-erp-core/KotobaBillingDocument)
-    (:foreign-key :kotoba-erp-core/entityId))
+  (relation :kotoba-erp/salesOrderToBillingDocument
+    (:from :kotoba-erp/KotobaSalesOrder)
+    (:to :kotoba-erp/KotobaBillingDocument)
+    (:foreign-key :kotoba-erp/entityId))
 
-  (relation :kotoba-erp-core/goodsReceiptToMaterialItem
-    (:from :kotoba-erp-core/KotobaGoodsReceipt)
-    (:to :kotoba-erp-core/KotobaMaterialItem)
-    (:foreign-key :kotoba-erp-core/entityId))
+  (relation :kotoba-erp/salesOrderToMaterialItem
+    (:from :kotoba-erp/KotobaSalesOrder)
+    (:to :kotoba-erp/KotobaMaterialItem)
+    (:foreign-key :kotoba-erp/entityId))
 
-  (relation :kotoba-erp-core/opportunityToSalesOrder
-    (:from :kotoba-erp-core/KotobaOpportunity)
-    (:to :kotoba-erp-core/KotobaSalesOrder)
-    (:foreign-key :kotoba-erp-core/entityId))
+  (relation :kotoba-erp/materialItemToGoodsReceipt
+    (:from :kotoba-erp/KotobaMaterialItem)
+    (:to :kotoba-erp/KotobaGoodsReceipt)
+    (:foreign-key :kotoba-erp/entityId))
 
-  (relation :kotoba-erp-core/materialItemToSalesOrder
-    (:from :kotoba-erp-core/KotobaMaterialItem)
-    (:to :kotoba-erp-core/KotobaSalesOrder)
-    (:foreign-key :kotoba-erp-core/entityId))
+  (relation :kotoba-erp/billingDocumentToJournalEntry
+    (:from :kotoba-erp/KotobaBillingDocument)
+    (:to :kotoba-erp/KotobaJournalEntry)
+    (:foreign-key :kotoba-erp/entityId))
 
-  (action :kotoba-erp-core/post-kotoba-journal
-    (:target :kotoba-erp-core/KotobaJournalEntry)
+  (cross-relation :kotoba-erp/kotobaErpToRepositoryAnchor
+    (:from :kotoba-erp/KotobaOpportunity)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kotoba-erp/repositoryAnchorId))
+
+  (cross-relation :kotoba-erp/kotobaErpToCanonicalParent
+    (:from :kotoba-erp/KotobaOpportunity)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kotoba-erp/canonicalTargetId))
+
+  (action :kotoba-erp/close-kotoba-opportunity
+    (:target :kotoba-erp/KotobaOpportunity)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Posts a new journal entry in the FI module, enforcing the Kotoba S-form balance invariant (debit equals credit)."))
+    (:meaning "Closes a sales opportunity by setting isClosed to true and recording the closedAt timestamp, mirroring the CRM close_opportunity use case."))
 
-  (action :kotoba-erp-core/receive-kotoba-goods
-    (:target :kotoba-erp-core/KotobaGoodsReceipt)
+  (action :kotoba-erp/generate-kotoba-billing
+    (:target :kotoba-erp/KotobaBillingDocument)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Records a goods receipt in the MM module and updates the linked material item stock level."))
+    (:meaning "Generates a billing document from a sales order, computing net and tax amounts, mirroring the SD billing use case."))
 
-  (action :kotoba-erp-core/generate-kotoba-billing
-    (:target :kotoba-erp-core/KotobaBillingDocument)
+  (action :kotoba-erp/post-kotoba-journal
+    (:target :kotoba-erp/KotobaJournalEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Creates a billing document from a sales order via the SD billing use case."))
+    (:meaning "Posts a balanced journal entry to the FI ledger, enforcing the Kotoba S-form debit-equals-credit invariant, mirroring the FI post_journal use case."))
 
-  (action :kotoba-erp-core/close-kotoba-opportunity
-    (:target :kotoba-erp-core/KotobaOpportunity)
+  (action :kotoba-erp/process-kotoba-event
+    (:target :kotoba-erp/KotobaJournalEntry)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Closes an opportunity in the CRM module, setting isClosed to true and recording the outcome."))
+    (:meaning "Processes a domain event through the FI StateGraph to trigger downstream effects, mirroring the FI process_event use case."))
 
-  (action :kotoba-erp-core/process-kotoba-event
-    (:target :kotoba-erp-core/KotobaJournalEntry)
+  (action :kotoba-erp/receive-kotoba-goods
+    (:target :kotoba-erp/KotobaGoodsReceipt)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Routes a domain event through the StateGraph to trigger downstream module processing."))
+    (:meaning "Records a goods receipt in the MM module, updating material item quantities and confirming inventory movement, mirroring the MM receive_goods use case."))
 
 )

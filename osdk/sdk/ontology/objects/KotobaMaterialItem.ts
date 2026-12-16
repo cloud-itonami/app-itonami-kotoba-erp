@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaGoodsReceipt } from './KotobaGoodsReceipt.js';
 import type { KotobaSalesOrder } from './KotobaSalesOrder.js';
+import type { KotobaGoodsReceipt } from './KotobaGoodsReceipt.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,37 +18,41 @@ import type {
 
 export namespace KotobaMaterialItem {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'currentStockLevel'
     | 'description'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isBlocked'
-    | 'materialCode'
-    | 'unitOfMeasure'
+    | 'isReceived'
+    | 'itemNumber'
+    | 'ontologyVerificationState'
+    | 'quantityOnHand'
+    | 'receivedAt'
+    | 'repositoryAnchorId'
+    | 'unitPrice'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly materialItem: $SingleLinkAccessor<KotobaGoodsReceipt>;
-    readonly materialItems: KotobaSalesOrder.ObjectSet;
+    readonly fulfilledByOrder: $SingleLinkAccessor<KotobaSalesOrder>;
+    readonly goodsReceipts: KotobaGoodsReceipt.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CurrentStockLevel'
+     *   display name: 'CreatedAt'
      */
-    readonly currentStockLevel: $PropType['double'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -82,21 +86,45 @@ export namespace KotobaMaterialItem {
     /**
      *   property status: active
      *
-     *   display name: 'IsBlocked'
+     *   display name: 'IsReceived'
      */
-    readonly isBlocked: $PropType['boolean'] | undefined;
+    readonly isReceived: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MaterialCode'
+     *   display name: 'ItemNumber'
      */
-    readonly materialCode: $PropType['string'] | undefined;
+    readonly itemNumber: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnitOfMeasure'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly unitOfMeasure: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'QuantityOnHand'
+     */
+    readonly quantityOnHand: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReceivedAt'
+     */
+    readonly receivedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnitPrice'
+     */
+    readonly unitPrice: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -139,8 +167,8 @@ export interface KotobaMaterialItem extends $ObjectTypeDefinition {
     strictProps: KotobaMaterialItem.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaMaterialItem';
-    description: 'A material master record in the MM module governing goods receipt and inventory tracking.';
-    displayName: 'Kotoba Material Item';
+    description: 'A material item in the MM module that is received through the receive_goods use case and tracked through inventory lifecycle.';
+    displayName: 'Material Item';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -148,14 +176,14 @@ export interface KotobaMaterialItem extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      materialItem: $ObjectMetadata.Link<KotobaGoodsReceipt, false>;
-      materialItems: $ObjectMetadata.Link<KotobaSalesOrder, true>;
+      fulfilledByOrder: $ObjectMetadata.Link<KotobaSalesOrder, false>;
+      goodsReceipts: $ObjectMetadata.Link<KotobaGoodsReceipt, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,15 +192,15 @@ export interface KotobaMaterialItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CurrentStockLevel'
+       *   display name: 'CreatedAt'
        */
-      currentStockLevel: $PropertyDef<'double', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,21 +234,45 @@ export interface KotobaMaterialItem extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsBlocked'
+       *   display name: 'IsReceived'
        */
-      isBlocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isReceived: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MaterialCode'
+       *   display name: 'ItemNumber'
        */
-      materialCode: $PropertyDef<'string', 'nullable', 'single'>;
+      itemNumber: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnitOfMeasure'
+       *   display name: 'OntologyVerificationState'
        */
-      unitOfMeasure: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'QuantityOnHand'
+       */
+      quantityOnHand: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReceivedAt'
+       */
+      receivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnitPrice'
+       */
+      unitPrice: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
