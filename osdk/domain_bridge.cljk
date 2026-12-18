@@ -1,0 +1,89 @@
+(ns kotoba-erp.osdk.domain-bridge
+  "Domain-direct bridge for osdk/runtime.mts (AWAI-4489, codex:robotics-factory-warehouse-oac W1).
+
+  The OSDK runtime spawns this script on the kbb SCI engine, writes one JSON
+  request to stdin and reads one JSON verdict from stdout. Each OSDK action runs
+  the module's own compiled use-case StateGraph (`kotoba-erp.<module>.app/run`)
+  over its repository's default in-memory store: the graph's validation nodes
+  (balanced BKPF, Closed-Won opportunity, VBRK totals, MKPF against EKKO) are the
+  governor. A run that ends anywhere but POSTED/SUCCESS is a refusal.
+
+  The CRM and SD repositories reproduce the upstream `_KqeMock` (every id
+  resolves to the same fixture), so for those two actions the document the OSDK
+  action writes is also checked by the module's own entity rule
+  (`crm.entities/validate-won`, `sd.entities/validate-totals`) before the
+  use case runs.
+
+  Request:  {\"action\": <OSDK action api name>, \"request\": {...}}
+  Verdict:  {\"domain\" .. \"decision\" \"permit\"|\"deny\" \"violations\" [..] \"facts\" {..}}"
+  (:require [kotoba-erp.fi.app :as fi]
+            [kotoba-erp.crm.entities :as crm-e]
+            [kotoba-erp.sd.entities :as sd-e]
+            [kotoba-erp.crm.app :as crm]
+            [kotoba-erp.sd.app :as sd]
+            [kotoba-erp.mm.app :as mm]))
+
+(def routes
+  {"post-kotoba-journal"      ["kotoba-erp.fi.app/run (PostJournalEntry)" fi/run]
+   "process-kotoba-event"     ["kotoba-erp.fi.app/run (EventRouter -> PostJournalEntry)" fi/run]
+   "close-kotoba-opportunity" ["kotoba-erp.crm.app/run (CloseOpportunity)" crm/run]
+   "generate-kotoba-billing"  ["kotoba-erp.sd.app/run (GenerateBilling)" sd/run]
+   "receive-kotoba-goods"     ["kotoba-erp.mm.app/run (ReceiveGoods)" mm/run]})
+
+(defn- rule-of
+  "\"Opportunity not found.\" -> \"opportunity-not-found\": a stable id for the
+  use case's own error text."
+  [msg]
+  (let [words (re-seq #"[A-Za-z0-9]+" (str msg))]
+    (->> (take 6 words) (map #(.toLowerCase %)) (interpose "-") (apply str))))
+
+(defn- entity-violations
+  "The module's own entity rule over the document the OSDK action records."
+  [action req]
+  (case action
+    "close-kotoba-opportunity"
+    (let [opp (:opportunity req)]
+      (cond
+        (nil? opp) [{:rule "opportunity-document-missing" :detail "request.opportunity is required"}]
+        (not (crm-e/validate-won (crm-e/opportunity opp)))
+        [{:rule "won-opportunity-invalid"
+          :detail "Validation Failed: Won opportunity must have Amount > 0 and 100% Probability."}]))
+    "generate-kotoba-billing"
+    (let [doc (:billing req)]
+      (cond
+        (nil? doc) [{:rule "billing-document-missing" :detail "request.billing is required"}]
+        (not (sd-e/validate-totals (sd-e/vbrk (update doc :items #(mapv sd-e/vbrp %)))))
+        [{:rule "billing-totals-mismatch" :detail "Billing Document (VBRK) totals do not match line items."}]))
+    nil))
+
+(defn- use-case-verdict [domain run req]
+  (let [out (run req)
+        ok? (contains? #{"POSTED" "SUCCESS"} (:status out))
+        errors (:errors out)]
+    {:domain domain
+     :decision (if ok? "permit" "deny")
+     :violations (if ok?
+                   []
+                   (if (seq errors)
+                     (mapv (fn [e] {:rule (rule-of e) :detail e}) errors)
+                     [{:rule "use-case-not-posted" :detail (str "status " (:status out))}]))
+     :facts (dissoc out :errors)}))
+
+(defn verdict [action raw-request]
+  (if-let [[domain run] (routes action)]
+    (let [req (js->clj raw-request :keywordize-keys true)
+          pre (entity-violations action req)]
+      (if (seq pre)
+        {:domain domain :decision "deny" :violations pre :facts {}}
+        (use-case-verdict domain run req)))
+    {:domain "none" :decision "deny"
+     :violations [{:rule "unrouted-action" :detail (str action " has no domain route")}]}))
+
+(let [fs (js/require "fs")
+      input (js/JSON.parse (.readFileSync fs 0 "utf8"))
+      out (try
+            (verdict (.-action input) (or (.-request input) #js {}))
+            (catch :default e
+              {:domain "error" :decision "deny"
+               :violations [{:rule "domain-exception" :detail (str (.-message e))}]}))]
+  (println (js/JSON.stringify (clj->js out))))
